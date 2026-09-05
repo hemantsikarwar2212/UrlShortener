@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: url-shortener
+    
+  datasource: 
+    url: ${DB_url:jdbc:postgresql://localhost:5432/devify}
+    username: ${DB_username:postgres}
+    password: ${DB_password:hemant}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080 
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

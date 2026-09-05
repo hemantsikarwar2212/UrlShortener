@@ -1,0 +1,39 @@
+package com.example.ShortUrl.controller;
+
+import com.example.ShortUrl.dto.CreateUrlRequest;
+import com.example.ShortUrl.dto.CreateUrlResponse;
+import com.example.ShortUrl.service.UrlService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+
+@RestController
+public class UrlController {
+
+    private final UrlService urlService;
+
+    public UrlController(UrlService urlService) {
+        this.urlService = urlService;
+    }
+
+    @PostMapping("/api/urls")
+    public ResponseEntity<CreateUrlResponse> shortenUrl(@RequestBody CreateUrlRequest request, HttpServletRequest httpRequest) {
+        String baseUrl = httpRequest.getScheme() + "://" + httpRequest.getServerName();
+        int port = httpRequest.getServerPort();
+        if (port != 80 && port != 443 && port > 0) {
+            baseUrl += ":" + port;
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(urlService.shortenUrl(request, baseUrl));
+    }
+
+    @GetMapping("/{shortCode}")
+    public ResponseEntity<Void> redirect(@PathVariable String shortCode) {
+        String longUrl = urlService.getOriginalUrl(shortCode);
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(longUrl))
+                .build();
+    }
+}
