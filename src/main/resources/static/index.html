@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShortLink — Lightning-Fast Base62 URL Shortener</title>
+  <meta name="description" content="High-performance, secure URL shortener powered by Sequential Base62 encoding, sub-millisecond redirection, and instant QR code generation.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="ShortLink Home">
+        <div class="brand-icon">
+          <!-- Vector Link Icon -->
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </div>
+        <div class="brand-name">
+          ShortLink <span class="highlight">Engine</span>
+        </div>
+        <span class="brand-tag">v1.0</span>
+      </a>
+
+      <div class="header-actions">
+        <div class="status-pill" id="backendStatusPill" title="Spring Boot Service Status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">API Ready</span>
+        </div>
+
+        <a href="#devApiSection" class="header-btn" aria-label="View API Documentation">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </span>
+          <span>API Docs</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="mainContent">
+
+    <!-- Hero Section -->
+    <section class="hero-section" aria-labelledby="heroTitle">
+      <div class="container">
+        
+        <div class="hero-badge">
+          <span class="spark">
+            <span class="icon" style="width: 14px; height: 14px;">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </span>
+          </span>
+          <span>Sequential Base62 • PostgreSQL Microsecond Routing</span>
+        </div>
+
+        <h1 class="hero-title" id="heroTitle">
+          Lightning-Fast <span class="glow">URL Shortening</span> with Precision
+        </h1>
+
+        <p class="hero-subtitle">
+          Transform unwieldy web addresses into sleek, high-speed short links with configurable expiry, instant QR codes, and zero tracking latency.
+        </p>
+
+        <!-- Shortener Form Card -->
+        <div class="shortener-card" id="shortenerBox">
+          <form id="shortenerForm" autocomplete="off">
+            
+            <div class="form-group">
+              <label for="urlInput" class="form-label">
+                <span>Enter Target Destination URL</span>
+                <span class="char-indicator">HTTP / HTTPS</span>
+              </label>
+
+              <div class="input-wrapper">
+                <span class="input-prefix-icon" aria-hidden="true">
+                  <span class="icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                  </span>
+                </span>
+
+                <input 
+                  type="url" 
+                  id="urlInput" 
+                  class="url-input" 
+                  placeholder="https://your-domain.com/long-page-path-query..." 
+                  required
+                  spellcheck="false"
+                  aria-describedby="formFeedback"
+                >
+
+                <div class="input-actions">
+                  <button type="button" class="input-action-btn" id="pasteInputBtn" title="Paste from clipboard" aria-label="Paste URL from clipboard">
+                    <span class="icon">
+                      <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                    </span>
+                  </button>
+                  <button type="button" class="input-action-btn" id="clearInputBtn" title="Clear input" aria-label="Clear URL input" style="display: none;">
+                    <span class="icon">
+                      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expiration Presets -->
+            <div class="expiration-section">
+              <div class="form-label">
+                <span>Link Expiration Window</span>
+              </div>
+              <div class="preset-chips" role="radiogroup" aria-label="Link Expiration Option">
+                <button type="button" class="chip-btn active" data-expiry="never" role="radio" aria-checked="true">
+                  <span class="icon" style="width: 14px; height: 14px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></span>
+                  <span>Never (Permanent)</span>
+                </button>
+                <button type="button" class="chip-btn" data-expiry="1h" role="radio" aria-checked="false">
+                  <span>1 Hour</span>
+                </button>
+                <button type="button" class="chip-btn" data-expiry="24h" role="radio" aria-checked="false">
+                  <span>24 Hours</span>
+                </button>
+                <button type="button" class="chip-btn" data-expiry="7d" role="radio" aria-checked="false">
+                  <span>7 Days</span>
+                </button>
+                <button type="button" class="chip-btn" data-expiry="30d" role="radio" aria-checked="false">
+                  <span>30 Days</span>
+                </button>
+                <button type="button" class="chip-btn" data-expiry="custom" role="radio" aria-checked="false">
+                  <span class="icon" style="width: 14px; height: 14px;"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                  <span>Custom Date</span>
+                </button>
+              </div>
+
+              <!-- Custom Date Picker Field -->
+              <div class="custom-datetime-container" id="customDateContainer">
+                <input type="datetime-local" id="customDateInput" class="custom-date-input" aria-label="Select custom expiration date and time">
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="icon btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </span>
+              <span class="btn-text">Generate Short Link</span>
+            </button>
+
+            <!-- Form Validation Feedback Message -->
+            <div class="form-feedback" id="formFeedback" role="alert">
+              <span class="icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              </span>
+              <span id="feedbackText">Please check the URL provided.</span>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Generated Result Showcase Card -->
+        <div class="result-card" id="resultCard" aria-live="polite">
+          <div class="result-header">
+            <span class="result-tag">
+              <span class="icon" style="width: 15px; height: 15px;">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span>Generated Link</span>
+            </span>
+            <div class="result-expiry-badge" id="resultExpiry">
+              Permanent (No Expiry)
+            </div>
+          </div>
+
+          <div class="result-link-box">
+            <span class="result-url" id="resultUrl">https://localhost:8080/xyz</span>
+            <div class="result-actions">
+              <button type="button" class="btn-action primary" id="copyResultBtn" aria-label="Copy short link">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="btn-action-text">Copy</span>
+              </button>
+
+              <button type="button" class="btn-action" id="qrResultBtn" aria-label="Show QR Code">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </span>
+                <span>QR Code</span>
+              </button>
+
+              <button type="button" class="btn-action" id="openResultBtn" aria-label="Visit link in new tab">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </span>
+                <span>Open</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="result-meta">
+            <div class="meta-original">
+              <span>Redirects to: </span>
+              <code id="resultOriginal">https://example.com/target</code>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- History & Saved Links Section -->
+    <section class="history-section" aria-labelledby="historyTitle">
+      <div class="container">
+        
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="historyTitle">Recent Shortened Links</h2>
+            <p>Links saved to your local browser storage for quick access</p>
+          </div>
+
+          <div class="history-controls">
+            <div class="search-box">
+              <span class="icon" style="width: 14px; height: 14px; color: var(--color-muted-text);">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <input type="search" id="searchHistoryInput" class="search-input" placeholder="Search saved links...">
+            </div>
+
+            <button type="button" class="btn-clear-history" id="clearHistoryBtn" title="Clear all history">
+              <span class="icon" style="width: 13px; height: 13px;">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </span>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- History List Cards -->
+        <div class="history-list" id="historyList"></div>
+
+        <!-- Empty History State -->
+        <div class="empty-state" id="emptyHistory" style="display: none;">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          </div>
+          <h3 class="empty-title">No shortened links yet</h3>
+          <p class="empty-desc">Shorten your first URL above to see your history and QR codes here.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Developer API & Architecture Section -->
+    <section class="dev-section" id="devApiSection" aria-labelledby="devTitle">
+      <div class="container">
+        
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="devTitle">Developer API & Quick Integration</h2>
+            <p>Integrate URL shortening straight into your automated CI/CD pipelines or microservices</p>
+          </div>
+
+          <div class="code-tabs" role="tablist">
+            <button type="button" class="code-tab-btn active" data-tab="curl" role="tab" aria-selected="true">cURL</button>
+            <button type="button" class="code-tab-btn" data-tab="fetch" role="tab" aria-selected="false">JavaScript</button>
+          </div>
+        </div>
+
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span>POST /api/urls</span>
+            <button type="button" class="copy-snippet-btn" id="copySnippetBtn">
+              <span class="icon" style="width: 13px; height: 13px;">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </span>
+              <span>Copy snippet</span>
+            </button>
+          </div>
+          <pre class="code-content"><code id="codeSnippetContent"></code></pre>
+        </div>
+
+        <!-- Architectural Highlights -->
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <h3 class="feature-title">Sequential Base62</h3>
+            <p class="feature-desc">Reversible, deterministic short codes generated directly from database sequence identifiers with zero collision retries.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <h3 class="feature-title">PostgreSQL Sequence</h3>
+            <p class="feature-desc">Backed by atomic 64-bit sequence counters capable of generating over 100,000 unique URLs every single second.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <h3 class="feature-title">Instant HTTP 302</h3>
+            <p class="feature-desc">Indexed lookups ensure browser redirects happen in single-digit milliseconds with zero intermediate tracking ad-walls.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive QR Code Modal -->
+  <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">QR Code Quick Share</h3>
+        <button type="button" class="modal-close-btn" id="qrCloseBtn" aria-label="Close modal">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-canvas-container" id="qrContainer"></div>
+        <div class="modal-target-url" id="qrTargetUrl">https://...</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-action primary" id="downloadQrPngBtn">
+            <span class="icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </span>
+            <span>Download PNG</span>
+          </button>
+          <button type="button" class="btn-action" id="downloadQrSvgBtn">
+            <span class="icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </span>
+            <span>Download SVG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div>
+        <span>ShortLink Engine &copy; 2026</span> &bull; 
+        <span>Powered by Spring Boot 4.1 &amp; Base62</span>
+      </div>
+      <div>
+        <a href="#heroTitle">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
