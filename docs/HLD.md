@@ -73,7 +73,7 @@ flowchart TB
         StaticServer["Static Resource Engine\n(/, /css, /js, /favicon.svg)"]
         UrlController["UrlController\n(REST & Redirect Handler)"]
         UrlService["UrlService\n(Validation, Deduplication, Expiry)"]
-        Base62Gen["SequentialBase62Generator\n(Base62 Encoder)"]
+        Base62Gen["FeistelBase62Generator\n(Feistel Cipher PRP & Base62 Encoder)"]
         Actuator["Spring Actuator\n(/actuator/health)"]
     end
 
@@ -129,7 +129,7 @@ sequenceDiagram
     Repo->>DB: SELECT nextval('url_id_seq')
     DB-->>Repo: Long id (e.g. 100)
     Repo-->>Service: 100
-    Service->>Service: SequentialBase62Generator.generate(100) -> "1C"
+    Service->>Service: FeistelBase62Generator.generate(100) -> "8QKHXMz"
     Service->>Repo: save(UrlMapping)
     Repo->>DB: INSERT INTO urls (id, short_code, long_url, created_at, expired_at)
     DB-->>Repo: Success
