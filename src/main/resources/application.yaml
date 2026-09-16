@@ -18,7 +18,13 @@ spring:
     baseline-version: 0
 
 server:
-  port: ${PORT:8081} 
+  port: ${PORT:8081}
+  forward-headers-strategy: framework
+
+app:
+  base-url: ${APP_BASE_URL:}
+  security:
+    block-private-ips: ${BLOCK_PRIVATE_IPS:true} 
 
 management:
   endpoints:

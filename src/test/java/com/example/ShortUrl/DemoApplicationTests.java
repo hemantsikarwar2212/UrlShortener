@@ -134,4 +134,65 @@ class DemoApplicationTests {
         when(urlRepository.findByShortCode("none")).thenReturn(Optional.empty());
         assertThrows(UrlNotFoundException.class, () -> urlService.getOriginalUrl("none"));
     }
+
+    @Test
+    void testRejectLoopbackAndPrivateIpUrls() {
+        // Loopback
+        assertThrows(InvalidUrlException.class, () ->
+                urlService.shortenUrl(new CreateUrlRequest("http://127.0.0.1:8080/test", null), "http://localhost:8080"));
+        assertThrows(InvalidUrlException.class, () ->
+                urlService.shortenUrl(new CreateUrlRequest("http://localhost:3000", null), "http://localhost:8080"));
+
+        // Cloud Metadata
+        assertThrows(InvalidUrlException.class, () ->
+                urlService.shortenUrl(new CreateUrlRequest("http://169.254.169.254/latest/meta-data", null), "http://localhost:8080"));
+
+        // RFC 1918 Private subnets
+        assertThrows(InvalidUrlException.class, () ->
+                urlService.shortenUrl(new CreateUrlRequest("http://10.0.0.1/admin", null), "http://localhost:8080"));
+        assertThrows(InvalidUrlException.class, () ->
+                urlService.shortenUrl(new CreateUrlRequest("http://192.168.1.1/router", null), "http://localhost:8080"));
+    }
+
+    @Test
+    void testRejectPastExpirationDate() {
+        CreateUrlRequest request = new CreateUrlRequest("https://example.com/future", Instant.now().minus(10, ChronoUnit.MINUTES));
+        assertThrows(InvalidUrlException.class, () -> urlService.shortenUrl(request, "http://localhost:8080"));
+    }
+
+    @Test
+    void testRejectSelfReferencingUrl() {
+        CreateUrlRequest request = new CreateUrlRequest("https://myshortener.com/xyz123", null);
+        assertThrows(InvalidUrlException.class, () -> urlService.shortenUrl(request, "https://myshortener.com"));
+    }
+
+    @Test
+    void testShortenUrlConcurrentRaceRecoversGracefully() {
+        String longUrl = "https://example.com/concurrent-race";
+        when(urlRepository.getNextSequenceId()).thenReturn(200L);
+
+        UrlMapping existingMapping = UrlMapping.builder()
+                .id(199L)
+                .shortCode("winner1")
+                .longUrl(longUrl)
+                .createdAt(Instant.now())
+                .build();
+
+        // 1st lookup finds nothing
+        // save throws DataIntegrityViolationException (another thread inserted in parallel)
+        // 2nd lookup finds the newly inserted record
+        when(urlRepository.findByLongUrlAndExpiredAtIsNull(longUrl))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(existingMapping));
+
+        when(urlRepository.save(any(UrlMapping.class)))
+                .thenThrow(new org.springframework.dao.DataIntegrityViolationException("uk_urls_active_long_url violation"));
+
+        CreateUrlRequest request = new CreateUrlRequest(longUrl, null);
+        CreateUrlResponse response = urlService.shortenUrl(request, "http://localhost:8080");
+
+        assertNotNull(response);
+        assertEquals("winner1", response.getShortCode());
+        assertEquals("http://localhost:8080/winner1", response.getShortUrl());
+    }
 }
