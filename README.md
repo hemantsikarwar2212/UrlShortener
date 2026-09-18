@@ -17,7 +17,7 @@
 - **Configurable Expiration Lifecycle**: Links can be created permanent or configured with standard TTL presets (**1 Hour**, **24 Hours**, **7 Days**, **30 Days**, or **Custom Date-Time**). Expired links automatically yield `HTTP 410 Gone`.
 - **Active URL Deduplication**: Partial unique index on active URLs prevents duplicate entries and saves database storage.
 - **Embedded Web Console**:
-  - OLED Dark Theme designed with [UI/UX Pro Max](docs/HLD.md#2-requirements--system-constraints) design system tokens.
+  - OLED Dark Themme22 designed with [UI/UX Pro Max](docs/HLD.md#2-requirements--system-constraints) design system tokens.
   - One-click copy with animated feedback and accessible toast notifications.
   - **Dynamic Client-Side QR Generator**: Renders scannable vector QR codes with SVG and PNG download capability without any external CDN trackers or dependencies.
   - **Local Link History**: Browser-persisted history with real-time search, quick copy, and individual or bulk deletion.
