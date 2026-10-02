@@ -1,21 +1,58 @@
 spring:
+  main:
+    allow-bean-definition-overriding: true
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:src/main/.env[.properties]
+
   application:
     name: url-shortener
     
   datasource: 
-    url: ${DB_url:jdbc:postgresql://localhost:5432/devify}
-    username: ${DB_username:postgres}
-    password: ${DB_password:hemant}
+    url: ${DB_URL:${DB_url:jdbc:postgresql://localhost:5432/devify}}
+    username: ${DB_USERNAME:${DB_username:postgres}}
+    password: ${DB_PASSWORD:${DB_password:hemant}}
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     open-in-view: false
 
   flyway:
     enabled: true
     baseline-on-migrate: true
     baseline-version: 0
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope:
+              - openid
+              - profile
+              - email
+          github:
+            client-id: ${GITHUB_CLIENT_ID:}
+            client-secret: ${GITHUB_CLIENT_SECRET:}
+            scope:
+              - read:user
+              - user:email
 
 server:
   port: ${PORT:8081}
@@ -25,6 +62,35 @@ app:
   base-url: ${APP_BASE_URL:}
   security:
     block-private-ips: ${BLOCK_PRIVATE_IPS:true} 
+
+devify:
+  name: ${DEVIFY_NAME:Devify}
+  base-url: ${APP_BASE_URL:http://localhost:8082}
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:Devify}
+    access-expiration: ${JWT_ACCESS_EXPIRATION:15m}
+    refresh-expiration: ${JWT_REFRESH_EXPIRATION:15d}
+  verification:
+    expiration: ${VERIFICATION_EXPIRATION:24h}
+  password-reset:
+    expiration: ${PASSWORD_RESET_EXPIRATION:15m}
+  mail:
+    from: ${MAIL_FROM:noreply@devify.com}
+  admin:
+    email: ${DEVIFY_ADMIN_EMAIL:}
+    password: ${DEVIFY_ADMIN_PASSWORD:}
+    name: ${DEVIFY_ADMIN_NAME:Devify Admin}
+  cors:
+    allowed-origins: ${DEVIFY_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:8082}
+  oauth2:
+    enabled: ${OAUTH2_ENABLED:true}
+    authorized-redirect-uri: ${OAUTH2_REDIRECT_URI:http://localhost:5173/oauth2/redirect}
+    google:
+      enabled: ${GOOGLE_OAUTH_ENABLED:true}
+    github:
+      enabled: ${GITHUB_OAUTH_ENABLED:true}
 
 management:
   endpoints:
